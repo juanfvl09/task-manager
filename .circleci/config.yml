@@ -1,0 +1,127 @@
+# Pipeline de CircleCI para Task Manager (segundo servicio de CI en la nube).
+# En cada push corre lint, pruebas y compilación del backend, compila el frontend,
+# construye las tres imágenes y valida el compose. En main y en las etiquetas v*
+# publica las imágenes en GitHub Container Registry.
+version: 2.1
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:22.23.4
+  base:
+    docker:
+      - image: cimg/base:current
+
+# Filtros compartidos: todas las ramas y las etiquetas de versión
+filtros-todo: &filtros-todo
+  filters:
+    tags:
+      only: /^v.*/
+
+jobs:
+  backend:
+    executor: node
+    working_directory: ~/proyecto/backend
+    steps:
+      - checkout:
+          path: ~/proyecto
+      - restore_cache:
+          keys:
+            - npm-backend-{{ checksum "package-lock.json" }}
+      - run:
+          name: Instalar dependencias
+          command: npm ci
+      - save_cache:
+          key: npm-backend-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Lint
+          command: npm run lint
+      - run:
+          name: Pruebas unitarias
+          command: npx vitest run --reporter=default --reporter=junit --outputFile=reportes/unitarias.xml
+      - run:
+          name: Pruebas e2e
+          command: npx vitest run --config ./vitest.config.e2e.ts --reporter=default --reporter=junit --outputFile=reportes/e2e.xml
+      - run:
+          name: Compilar
+          command: npm run build
+      - store_test_results:
+          path: reportes
+
+  frontend:
+    executor: node
+    working_directory: ~/proyecto/frontend
+    steps:
+      - checkout:
+          path: ~/proyecto
+      - restore_cache:
+          keys:
+            - npm-frontend-{{ checksum "package-lock.json" }}
+      - run:
+          name: Instalar dependencias
+          command: npm ci
+      - save_cache:
+          key: npm-frontend-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Compilar
+          command: npm run build
+
+  imagenes:
+    executor: base
+    working_directory: ~/proyecto
+    steps:
+      - checkout
+      - setup_remote_docker
+      - run:
+          name: Construir las imágenes
+          command: |
+            TAG=$(git rev-parse --short=7 HEAD)
+            docker build -t taskmanager-backend:$TAG ./backend
+            docker build -t taskmanager-frontend:$TAG ./frontend
+            docker build -t taskmanager-nginx-lb:$TAG ./nginx
+            docker image ls | grep taskmanager-
+      - run:
+          name: Validar docker-compose.yml
+          command: |
+            cp .env.example .env
+            docker compose config --quiet
+      - run:
+          name: Publicar en GitHub Container Registry
+          # Solo en main o en una etiqueta de versión; el token vive en las variables del proyecto en CircleCI
+          command: |
+            if [ "$CIRCLE_BRANCH" != "main" ] && [ -z "$CIRCLE_TAG" ]; then
+              echo "Rama $CIRCLE_BRANCH: no se publica"
+              exit 0
+            fi
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            TAG=$(git rev-parse --short=7 HEAD)
+            REGISTRO=ghcr.io/$(echo "$CIRCLE_PROJECT_USERNAME" | tr '[:upper:]' '[:lower:]')
+            for s in backend frontend nginx-lb; do
+              docker tag taskmanager-$s:$TAG $REGISTRO/taskmanager-$s:$TAG
+              docker push $REGISTRO/taskmanager-$s:$TAG
+              if [ "$CIRCLE_BRANCH" = "main" ]; then
+                docker tag taskmanager-$s:$TAG $REGISTRO/taskmanager-$s:latest
+                docker push $REGISTRO/taskmanager-$s:latest
+              fi
+              if [ -n "$CIRCLE_TAG" ]; then
+                docker tag taskmanager-$s:$TAG $REGISTRO/taskmanager-$s:${CIRCLE_TAG#v}
+                docker push $REGISTRO/taskmanager-$s:${CIRCLE_TAG#v}
+              fi
+            done
+
+workflows:
+  integracion:
+    jobs:
+      - backend:
+          <<: *filtros-todo
+      - frontend:
+          <<: *filtros-todo
+      - imagenes:
+          <<: *filtros-todo
+          requires:
+            - backend
+            - frontend

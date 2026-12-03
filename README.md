@@ -1,6 +1,6 @@
 # Task Manager
 
-Plataforma de gestión de tareas construida como un sistema de contenedores Docker que se comunican entre sí a través de una red personalizada. Proyecto académico de la asignatura **Integración Continua** del Politécnico Grancolombiano (Entrega Proyecto 1, Escenario 3).
+Plataforma de gestión de tareas construida como un sistema de contenedores Docker que se comunican entre sí a través de una red personalizada. Proyecto académico de la asignatura **Integración Continua** del Politécnico Grancolombiano, desarrollado en tres entregas: los contenedores (Entrega 1), el pipeline de Jenkins (Entrega 2) y la integración con dos servicios de CI en la nube, GitHub Actions y CircleCI, con publicación de imágenes y versiones etiquetadas (Entrega final).
 
 ## Índice
 
@@ -21,8 +21,10 @@ Plataforma de gestión de tareas construida como un sistema de contenedores Dock
 15. [Persistencia de datos](#15-persistencia-de-datos)
 16. [Ejecución del pipeline](#16-ejecución-del-pipeline)
 17. [Integración continua con Jenkins](#17-integración-continua-con-jenkins)
-18. [Solución de problemas comunes](#18-solución-de-problemas-comunes)
-19. [Documentación adicional](#19-documentación-adicional)
+18. [Integración continua con CircleCI y publicación de imágenes](#18-integración-continua-con-circleci-y-publicación-de-imágenes)
+19. [Versiones e historial de cambios](#19-versiones-e-historial-de-cambios)
+20. [Solución de problemas comunes](#20-solución-de-problemas-comunes)
+21. [Documentación adicional](#21-documentación-adicional)
 
 ## 1. Descripción
 
@@ -314,7 +316,50 @@ docker compose up -d --build    # Jenkins queda en http://localhost:8090
 
 El detalle de requisitos, plugins, credenciales y etapas está en [docs/jenkins.md](docs/jenkins.md).
 
-## 18. Solución de problemas comunes
+## 18. Integración continua con CircleCI y publicación de imágenes
+
+El segundo servicio de CI en la nube es CircleCI, configurado en `.circleci/config.yml`. Corre en cada push y en cada etiqueta `v*`, con tres jobs:
+
+| Job | Qué hace |
+|---|---|
+| `backend` | `npm ci` con caché, lint, pruebas unitarias y e2e con reporte JUnit, `npm run build` |
+| `frontend` | `npm ci` con caché y `npm run build` |
+| `imagenes` | Construye las imágenes del backend, el frontend y el balanceador, valida `docker-compose.yml` y, solo en `main` o en una etiqueta, las publica |
+
+Las imágenes se publican en GitHub Container Registry con tres etiquetas: el commit corto (siempre), `latest` (en `main`) y el número de versión (cuando el push es una etiqueta `vX.Y.Z`):
+
+```
+ghcr.io/juanfvl09/taskmanager-backend
+ghcr.io/juanfvl09/taskmanager-frontend
+ghcr.io/juanfvl09/taskmanager-nginx-lb
+```
+
+Para publicar, el proyecto en CircleCI necesita dos variables de entorno: `GHCR_USER` (usuario de GitHub) y `GHCR_TOKEN` (un token personal con el permiso `write:packages`). El token se guarda en CircleCI, nunca en el repositorio. En las demás ramas el job construye y valida, pero no publica.
+
+Para usar una imagen publicada en lugar de construirla:
+
+```bash
+docker pull ghcr.io/juanfvl09/taskmanager-backend:latest
+```
+
+## 19. Versiones e historial de cambios
+
+Las versiones siguen versionado semántico y cada una es una etiqueta anotada en GitHub:
+
+| Versión | Entrega | Contenido |
+|---|---|---|
+| `v1.0.0` | Entrega 1 | Aplicación en contenedores con GitHub Actions |
+| `v1.1.0` | Entrega 2 | Pipeline de Jenkins |
+| `v1.2.0` | Entrega final | CircleCI, publicación de imágenes, historial y documentación final |
+
+El detalle de cada versión está en [CHANGELOG.md](CHANGELOG.md). Para etiquetar una versión nueva:
+
+```bash
+git tag -a v1.2.0 -m "Version 1.2.0: CircleCI y publicación de imágenes"
+git push origin v1.2.0     # dispara el pipeline de CircleCI con el número de versión
+```
+
+## 20. Solución de problemas comunes
 
 **El puerto 8080 está ocupado.** Cambia `APP_PORT` en `.env` (por ejemplo `APP_PORT=8081`) y vuelve a ejecutar `docker compose up -d`.
 
@@ -330,10 +375,14 @@ El detalle de requisitos, plugins, credenciales y etapas está en [docs/jenkins.
 
 **Quiero empezar desde cero.** `docker compose down -v` elimina contenedores, red y volumen. La siguiente ejecución de `docker compose up -d --build` creará todo de nuevo.
 
-## 19. Documentación adicional
+Los problemas que aparecieron durante el desarrollo, con su causa, solución y prevención, están en [docs/solucion-problemas.md](docs/solucion-problemas.md).
+
+## 21. Documentación adicional
 
 - [docs/arquitectura.md](docs/arquitectura.md): arquitectura, decisiones técnicas y resolución de nombres.
 - [docs/pruebas.md](docs/pruebas.md): procedimiento de pruebas y resultados obtenidos.
 - [docs/evidencias.md](docs/evidencias.md): base del documento de entrega con espacios para capturas.
 - [docs/jenkins.md](docs/jenkins.md): instalación de Jenkins y descripción del pipeline (Entrega 2).
+- [docs/solucion-problemas.md](docs/solucion-problemas.md): problemas reales encontrados, causa, solución y prevención.
+- [CHANGELOG.md](CHANGELOG.md): historial de cambios por versión.
 - [docs/referencias.md](docs/referencias.md): referencias en formato APA 7.

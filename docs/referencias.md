@@ -1,6 +1,6 @@
 # Referencias
 
-Formato APA 7. Todas las fuentes son documentación oficial, sin fecha de publicación explícita (s. f.). URLs verificadas el 4 de noviembre de 2026.
+Formato APA 7. Todas las fuentes son documentación oficial, sin fecha de publicación explícita (s. f.). URLs verificadas el 4 de noviembre de 2026; las de CircleCI, Jenkins y versionado, el 3 de diciembre de 2026.
 
 ## Docker
 
@@ -67,3 +67,25 @@ GitHub. (s. f.). *Workflow syntax for GitHub Actions*. GitHub Docs. https://docs
 Vue.js. (s. f.). *Introduction*. Vue.js Guide. https://vuejs.org/guide/introduction.html
 
 Vite. (s. f.). *Getting started*. Vite Guide. https://vite.dev/guide/
+
+## CircleCI y registro de imágenes
+
+CircleCI. (s. f.). *Configuring CircleCI*. CircleCI Docs. https://circleci.com/docs/configuration-reference/
+
+CircleCI. (s. f.). *Running Docker commands*. CircleCI Docs. https://circleci.com/docs/building-docker-images/
+
+GitHub. (s. f.). *Working with the Container registry*. GitHub Docs. https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+
+## Jenkins
+
+Jenkins. (s. f.). *Pipeline syntax*. Jenkins User Documentation. https://www.jenkins.io/doc/book/pipeline/syntax/
+
+Jenkins. (s. f.). *Using Docker with Pipeline*. Jenkins User Documentation. https://www.jenkins.io/doc/book/pipeline/docker/
+
+## Versionado e historial de cambios
+
+Preston-Werner, T. (s. f.). *Versionado Semántico 2.0.0*. https://semver.org/lang/es/
+
+Hoffmann, O. (s. f.). *Keep a Changelog 1.1.0*. https://keepachangelog.com/es-ES/1.1.0/
+
+Git. (s. f.). *git-tag*. Git Documentation. https://git-scm.com/docs/git-tag
