@@ -104,10 +104,14 @@ El repositorio es público, así que para clonar no se necesita credencial de Gi
 El `Jenkinsfile` está en la raíz del repositorio y tiene estas etapas:
 
 1. **Checkout**: clona `main` y muestra el commit que se va a construir.
-2. **Build**: copia el `.env` desde la credencial y ejecuta `docker compose build` para `backend-1`, `frontend` y `nginx-lb`. Las dos instancias del backend usan la misma imagen, así que se construye una vez.
-3. **Test**, en dos pasos:
-   - **Pruebas unitarias**: construye la etapa `builder` del backend y corre vitest dentro de un contenedor desechable. El reporte JUnit se copia al workspace y Jenkins lo publica.
+2. **Build**: copia el `.env` desde la credencial y ejecuta `docker compose build` para `backend-1`, `frontend` y `nginx-lb`. Las dos instancias del backend usan la misma imagen, así que se construye una vez. Cada imagen queda además etiquetada con el commit corto, igual que las que publica CircleCI.
+3. **Test**, en cuatro pasos (los tres primeros usan la etapa `builder` del backend, que trae las dependencias de desarrollo):
+   - **Lint**: construye la imagen `builder` y corre `npm run lint`.
+   - **Pruebas unitarias**: corre vitest dentro de un contenedor desechable. El reporte JUnit se copia al workspace y Jenkins lo publica.
+   - **Pruebas e2e**: corre las pruebas de `test/` con la configuración e2e; el reporte también se publica.
    - **Comunicación entre contenedores**: levanta el stack completo con `docker-compose.ci.yml` (proyecto `taskmanager-ci`, puerto 8081), espera a que los cinco servicios estén sanos y corre `scripts/test-communication.sh`. Ese script crea una tarea por HTTP, la lee desde PostgreSQL y comprueba que las dos instancias del backend responden detrás de Nginx. Al terminar, el stack de prueba se destruye, pase o falle.
+
+   Lint y pruebas e2e se agregaron en la Entrega final para que Jenkins ejecute las mismas verificaciones que GitHub Actions y CircleCI.
 4. **Deploy**, solo en `main`: `docker compose up -d` con las imágenes recién construidas. La aplicación queda en http://localhost:8080.
 
 El bloque `post` publica el reporte de pruebas, borra el `.env` del workspace y deja un mensaje según el resultado.

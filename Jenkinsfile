@@ -37,17 +37,26 @@ pipeline {
           sh 'cp "$ENV_FILE" .env'
         }
         sh 'docker compose build --pull backend-1 frontend nginx-lb'
+        // Cada imagen queda también con la etiqueta del commit, igual que las que publica CircleCI
+        script { env.IMAGE_TAG = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim() }
+        sh 'for s in backend frontend nginx-lb; do docker tag taskmanager-$s taskmanager-$s:$IMAGE_TAG; done'
         sh 'docker image ls --format "{{.Repository}}:{{.Tag}}  {{.Size}}" | grep taskmanager-'
       }
     }
 
     stage('Test') {
       stages {
+        stage('Lint') {
+          steps {
+            // La etapa builder trae las dependencias de desarrollo; se reutiliza en las tres etapas siguientes
+            sh 'docker build --target builder -t taskmanager-backend-builder ./backend'
+            sh 'docker run --rm taskmanager-backend-builder npm run lint'
+          }
+        }
         stage('Pruebas unitarias') {
           steps {
             sh '''
               mkdir -p reportes
-              docker build --target builder -t taskmanager-backend-builder ./backend
               docker rm -f tm-pruebas >/dev/null 2>&1 || true
               set +e
               docker run --name tm-pruebas taskmanager-backend-builder \
@@ -55,6 +64,20 @@ pipeline {
               estado=$?
               docker cp tm-pruebas:/app/reportes/unitarias.xml reportes/ || true
               docker rm -f tm-pruebas >/dev/null
+              exit $estado
+            '''
+          }
+        }
+        stage('Pruebas e2e') {
+          steps {
+            sh '''
+              docker rm -f tm-e2e >/dev/null 2>&1 || true
+              set +e
+              docker run --name tm-e2e taskmanager-backend-builder \
+                npx vitest run --config ./vitest.config.e2e.ts --reporter=default --reporter=junit --outputFile=reportes/e2e.xml
+              estado=$?
+              docker cp tm-e2e:/app/reportes/e2e.xml reportes/ || true
+              docker rm -f tm-e2e >/dev/null
               exit $estado
             '''
           }
