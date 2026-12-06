@@ -9,6 +9,10 @@ Los códigos entre paréntesis son los commits que introdujeron cada cambio.
 
 ## [Sin publicar]
 
+## [1.2.0] - 2026-12-06
+
+Entrega final: segundo servicio de CI en la nube, publicación de imágenes y versionado.
+
 ### Agregado
 
 - Pipeline de CircleCI (`.circleci/config.yml`) como segundo servicio de integración continua en la nube:
@@ -22,13 +26,15 @@ Los códigos entre paréntesis son los commits que introdujeron cada cambio.
 - Este archivo de historial de cambios y las etiquetas `v1.0.0` y `v1.1.0` sobre los commits de las
   entregas anteriores.
 - `docs/solucion-problemas.md` con los problemas reales encontrados durante el proyecto, su causa,
-  solución, prevención y evidencia.
+  solución, prevención y evidencia, incluido el fallo del primer pipeline de CircleCI.
 - `docs/comparacion-ci.md` con la comparación medida entre Jenkins, GitHub Actions y CircleCI.
 
 ### Cambiado
 
 - Las imágenes que construye Jenkins llevan además la etiqueta del commit corto, igual que en CircleCI.
 - README: secciones nuevas sobre CircleCI, el registro de imágenes y las versiones.
+- El paso de publicación de CircleCI comprueba que existan `GHCR_USER` y `GHCR_TOKEN` antes de iniciar
+  sesión en el registro y termina con un mensaje claro si faltan.
 
 ## [1.1.0] - 2026-11-24
 
@@ -74,6 +80,7 @@ Entrega 1: aplicación en contenedores.
   (bea7ae6).
 - README y documentación en `docs/`: arquitectura, pruebas, evidencias y referencias (1389158, 4d167cb).
 
-[Sin publicar]: https://github.com/juanfvl09/task-manager/compare/v1.1.0...HEAD
+[Sin publicar]: https://github.com/juanfvl09/task-manager/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/juanfvl09/task-manager/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/juanfvl09/task-manager/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/juanfvl09/task-manager/releases/tag/v1.0.0
