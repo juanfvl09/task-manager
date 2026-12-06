@@ -175,3 +175,25 @@ despliegue se omitieron y la aplicación en el 8080 siguió siendo la del build 
 `cambia el estado de la tarea` el error habría llegado a producción.
 
 **Evidencia.** Commits a981bb4 y e6f4dc4, build 4 de Jenkins y run 6 del workflow `CI`.
+
+## 11. El job `imagenes` de CircleCI falló al publicar en el registro
+
+**Síntoma (Entrega final).** El primer pipeline de CircleCI, lanzado al crear el proyecto, terminó en
+rojo: `backend` y `frontend` pasaron, y `imagenes` construyó las tres imágenes y validó el compose,
+pero el paso `Publicar en GitHub Container Registry` falló a los 34 ms con
+`Must provide --username with --password-stdin`.
+
+**Causa.** El proyecto se creó antes de registrar las variables `GHCR_USER` y `GHCR_TOKEN`. Con
+`GHCR_USER` vacía, `docker login` recibe un usuario en blanco y rechaza el modo `--password-stdin`.
+
+**Solución.** Crear las dos variables en Project Settings, Environment Variables (el token es un
+personal access token clásico de GitHub con el permiso `write:packages`) y relanzar el workflow con
+*Rerun workflow from failed*. Solo volvió a correr `imagenes`, que publicó las tres imágenes en 25 s.
+
+**Prevención.** El paso de publicar ahora comprueba primero que las dos variables existan y termina
+con un mensaje claro si faltan; y las variables se crean antes del primer push cuando se conecta un
+proyecto nuevo. Los paquetes que crea GHCR nacen privados, así que después de la primera publicación hay que
+cambiar su visibilidad a pública para que `docker pull` funcione sin iniciar sesión.
+
+**Evidencia.** Pipeline 1 de CircleCI (https://app.circleci.com/pipelines/github/juanfvl09/task-manager/1):
+workflow fallido de las 21:13 UTC y reejecución exitosa de las 21:49 UTC del 3 de diciembre de 2026.
