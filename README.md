@@ -336,6 +336,8 @@ ghcr.io/juanfvl09/taskmanager-nginx-lb
 
 Para publicar, el proyecto en CircleCI necesita dos variables de entorno: `GHCR_USER` (usuario de GitHub) y `GHCR_TOKEN` (un token personal con el permiso `write:packages`). El token se guarda en CircleCI, nunca en el repositorio. En las demás ramas el job construye y valida, pero no publica.
 
+La comparación entre Jenkins, GitHub Actions y CircleCI, con los tiempos medidos en este repositorio, está en [docs/comparacion-ci.md](docs/comparacion-ci.md).
+
 Para usar una imagen publicada en lugar de construirla:
 
 ```bash
@@ -384,5 +386,6 @@ Los problemas que aparecieron durante el desarrollo, con su causa, solución y p
 - [docs/evidencias.md](docs/evidencias.md): base del documento de entrega con espacios para capturas.
 - [docs/jenkins.md](docs/jenkins.md): instalación de Jenkins y descripción del pipeline (Entrega 2).
 - [docs/solucion-problemas.md](docs/solucion-problemas.md): problemas reales encontrados, causa, solución y prevención.
+- [docs/comparacion-ci.md](docs/comparacion-ci.md): comparación de Jenkins, GitHub Actions y CircleCI con tiempos medidos.
 - [CHANGELOG.md](CHANGELOG.md): historial de cambios por versión.
 - [docs/referencias.md](docs/referencias.md): referencias en formato APA 7.
