@@ -188,7 +188,7 @@ pero el paso `Publicar en GitHub Container Registry` falló a los 34 ms con
 
 **Solución.** Crear las dos variables en Project Settings, Environment Variables (el token es un
 personal access token clásico de GitHub con el permiso `write:packages`) y relanzar el workflow con
-*Rerun workflow from failed*. Solo volvió a correr `imagenes`, que publicó las tres imágenes en 25 s.
+*Rerun workflow from failed*. Solo volvió a correr `imagenes`, que publicó las tres imágenes en 24 s.
 
 **Prevención.** El paso de publicar ahora comprueba primero que las dos variables existan y termina
 con un mensaje claro si faltan; y las variables se crean antes del primer push cuando se conecta un

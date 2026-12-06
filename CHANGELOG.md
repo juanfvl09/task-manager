@@ -9,6 +9,17 @@ Los códigos entre paréntesis son los commits que introdujeron cada cambio.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `docs/comparacion-ci.md` incluye las ejecuciones del 6 de diciembre, las etapas del build 7 de Jenkins y
+  una fila con las tres herramientas sobre el mismo commit.
+
+### Corregido
+
+- `docs/comparacion-ci.md` describía mal el workflow de GitHub Actions: `docker` espera a `backend` y
+  `frontend`, en el run 6 el frontend sí corrió y el workflow usa caché de npm y de Buildx.
+- La causa del primer fallo de CircleCI en la comparación y la mención de `orbs`, que el pipeline no usa.
+
 ## [1.2.0] - 2026-12-06
 
 Entrega final: segundo servicio de CI en la nube, publicación de imágenes y versionado.
