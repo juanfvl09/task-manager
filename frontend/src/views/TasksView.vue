@@ -103,7 +103,7 @@ onMounted(loadTasks)
   <div class="page">
     <header class="page__header">
       <div>
-        <h1 class="page__title">Task Manager - Entrega Final - Grabacion</h1>
+        <h1 class="page__title">Task Manager - Entrega Final</h1>
         <p class="page__subtitle">
           {{ pendingCount }} pendientes · {{ completedCount }} completadas
         </p>
